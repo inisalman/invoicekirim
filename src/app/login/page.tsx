@@ -1,6 +1,32 @@
-import Link from "next/link";
+'use client'
+
+import { useState } from 'react'
+import { sendMagicLink } from '@/actions/auth'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Card, CardContent } from '@/components/ui/card'
+import { Mail } from 'lucide-react'
 
 export default function LoginPage() {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
+
+  async function handleSubmit(formData: FormData) {
+    setStatus('loading')
+    setErrorMessage('')
+
+    const result = await sendMagicLink(formData)
+
+    if (result.error) {
+      setStatus('error')
+      setErrorMessage(result.error)
+    } else {
+      setStatus('success')
+    }
+  }
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       {/* Geometric background */}
@@ -20,7 +46,7 @@ export default function LoginPage() {
             InvoiceKirim
           </Link>
           <p className="text-xs text-muted">
-            Belum punya akun?{" "}
+            Belum punya akun?{' '}
             <Link href="/signup" className="font-semibold text-primary hover:text-primary-light">
               Daftar dulu
             </Link>
@@ -29,7 +55,7 @@ export default function LoginPage() {
 
         {/* Content */}
         <main className="flex flex-1 items-center justify-center py-8">
-          <div className="grid w-full max-w-4xl items-stretch gap-10 rounded-3xl bg-card/90 p-6 shadow-xl ring-1 ring-border/60 sm:p-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+          <Card className="grid w-full max-w-4xl items-stretch gap-10 rounded-3xl bg-card/90 p-6 shadow-xl ring-1 ring-border/60 sm:p-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
             {/* Left: copy */}
             <div className="relative hidden flex-col justify-between border-r border-border/60 pr-8 lg:flex">
               <div>
@@ -37,7 +63,7 @@ export default function LoginPage() {
                   Masuk Dashboard
                 </span>
                 <h1 className="mt-4 text-3xl font-bold text-foreground">
-                  Kembali ke{" "}
+                  Kembali ke{' '}
                   <span className="bg-gradient-to-r from-accent to-accent-light bg-clip-text text-transparent">
                     invoice Anda
                   </span>
@@ -57,14 +83,14 @@ export default function LoginPage() {
                   <div className="pointer-events-none absolute -right-4 -top-4 h-10 w-10 rotate-45 bg-accent/20" />
                   <p className="text-[11px] font-semibold text-foreground">Notifikasi lembut ke klien</p>
                   <p className="mt-2 text-[11px] text-muted">
-                    “Halo, mengingatkan invoice INV-021 yang jatuh tempo kemarin ya 🙏”
+                    "Halo, mengingatkan invoice INV-021 yang jatuh tempo kemarin ya"
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Right: form */}
-            <div className="relative">
+            <CardContent className="relative p-0">
               <div className="pointer-events-none absolute -right-6 -top-6 h-10 w-10 rotate-12 rounded-xl bg-primary/10" />
               <div className="pointer-events-none absolute -left-4 bottom-6 h-9 w-9 -rotate-12 rounded-full bg-accent/20" />
 
@@ -81,89 +107,80 @@ export default function LoginPage() {
                   </Link>
                 </div>
 
-                <h2 className="mt-5 text-xl font-semibold text-foreground">
-                  Masuk ke akun InvoiceKirim
-                </h2>
-                <p className="mt-2 text-xs text-muted">
-                  Gunakan email yang sama dengan yang Anda pakai saat mendaftar.
-                </p>
-
-                <form className="mt-8 space-y-5">
-                  <div>
-                    <label htmlFor="email" className="block text-xs font-medium text-foreground">
-                      Email
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      className="mt-2 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground shadow-sm outline-none ring-0 placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                      placeholder="freelancer@contoh.com"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <label htmlFor="password" className="block text-xs font-medium text-foreground">
-                        Password
-                      </label>
-                      <button
-                        type="button"
-                        className="text-[11px] font-medium text-primary hover:text-primary-light"
-                      >
-                        Lupa password?
-                      </button>
+                {status === 'success' ? (
+                  <div className="mt-8">
+                    <div className="flex items-center justify-center w-16 h-16 mx-auto rounded-full bg-primary/10">
+                      <Mail className="w-8 h-8 text-primary" />
                     </div>
-                    <input
-                      id="password"
-                      name="password"
-                      type="password"
-                      autoComplete="current-password"
-                      required
-                      className="mt-2 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground shadow-sm outline-none ring-0 placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
-                      placeholder="••••••••"
-                    />
+                    <h2 className="mt-6 text-xl font-semibold text-foreground text-center">
+                      Cek email kamu!
+                    </h2>
+                    <p className="mt-3 text-sm text-muted text-center leading-relaxed">
+                      Kami sudah mengirimkan link login ke email kamu. Klik link tersebut untuk masuk ke dashboard.
+                    </p>
+                    <p className="mt-4 text-xs text-muted text-center">
+                      Tidak menerima email?{' '}
+                      <button
+                        onClick={() => setStatus('idle')}
+                        className="font-semibold text-primary hover:text-primary-light"
+                      >
+                        Coba lagi
+                      </button>
+                    </p>
                   </div>
+                ) : (
+                  <>
+                    <h2 className="mt-5 text-xl font-semibold text-foreground">
+                      Masuk ke akun InvoiceKirim
+                    </h2>
+                    <p className="mt-2 text-xs text-muted">
+                      Masukkan email kamu, kami akan mengirimkan link ajaib untuk login.
+                    </p>
 
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="remember"
-                      name="remember"
-                      type="checkbox"
-                      className="h-3.5 w-3.5 rounded border-border text-primary focus:ring-primary/30"
-                    />
-                    <label htmlFor="remember" className="text-[11px] text-muted">
-                      Tetap masuk di perangkat ini
-                    </label>
-                  </div>
+                    <form action={handleSubmit} className="mt-8 space-y-5">
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          required
+                          disabled={status === 'loading'}
+                          className="rounded-xl"
+                          placeholder="freelancer@contoh.com"
+                        />
+                      </div>
 
-                  <button
-                    type="submit"
-                    className="mt-2 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-card shadow-[0_14px_30px_rgba(15,23,42,0.45)] transition-all hover:-translate-y-0.5 hover:bg-primary-dark"
-                  >
-                    Masuk
-                  </button>
+                      {status === 'error' && (
+                        <p className="text-xs text-destructive">{errorMessage}</p>
+                      )}
 
-                  <div className="relative mt-4 text-[11px] text-muted">
-                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-border/60" />
-                    <span className="relative mx-auto block w-fit bg-card px-2 text-[10px] uppercase tracking-[0.2em] text-muted">
-                      atau
-                    </span>
-                  </div>
+                      <Button
+                        type="submit"
+                        disabled={status === 'loading'}
+                        className="w-full rounded-xl shadow-[0_14px_30px_rgba(15,23,42,0.45)] transition-all hover:-translate-y-0.5 hover:bg-primary-dark"
+                      >
+                        {status === 'loading' ? (
+                          'Mengirim...'
+                        ) : (
+                          <>
+                            <Mail className="w-4 h-4" />
+                            Kirim Link Login
+                          </>
+                        )}
+                      </Button>
 
-                  <button
-                    type="button"
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-all hover:border-primary/50 hover:bg-background"
-                  >
-                    <span className="h-5 w-5 rounded-full bg-gradient-to-br from-primary/10 to-accent/40" />
-                    Masuk dengan akun lain
-                  </button>
-                </form>
+                      <p className="text-center text-[11px] text-muted">
+                        Dengan masuk, kamu menyetujui{' '}
+                        <span className="text-primary">Syarat & Ketentuan</span> kami.
+                      </p>
+                    </form>
+                  </>
+                )}
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         </main>
 
         <footer className="flex items-center justify-between py-6 text-[11px] text-muted">
@@ -175,6 +192,5 @@ export default function LoginPage() {
         </footer>
       </div>
     </div>
-  );
+  )
 }
-
